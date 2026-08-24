@@ -1,0 +1,7 @@
+# dsh-opencodelike bundle 层：插入插件行。
+# 安装方式：
+#   dsh plugin --profile <名> add github:qiyue6657/dsh-opencodelike
+#   或 dsh plugin --profile <名> add ./dsh-opencodelike-0.1.0.tgz
+- insert:
+    - id: dsh-opencodelike
+      name: dsh-opencodelike
