@@ -33,7 +33,16 @@ DSH_CHECKOUT=<你的 dsh 源码 checkout 目录> bash scripts/build.sh   # 产�
 
 构建完成后按方式一注入；或把整个目录通过 `dev_inject_plugin` 挂上（需注入器环境）。
 
-> **官方 `dsh plugin add github:...` bundle 安装：暂未支持（bundle 形态在 roadmap）**。当前可用的安装通道就是上面两种。
+### 方式三：官方 bundle 安装（`dsh plugin add link:`，已验证）
+
+```bash
+git clone https://github.com/qiyue6657/dsh-opencodelike.git
+dsh plugin --profile web add link:D:\dsh-plugins\dsh-opencodelike   # 或 <克隆目录的绝对路径>
+```
+
+重启 dsh + 浏览器硬刷新即生效（host + client 均验证通过）。注意：bundle 方式**无热重载**，改代码需重新 add + 重启。
+
+> ⚠️ **`dsh plugin add github:...` / tgz 安装在部分 Windows 环境会失败**：pnpm import 包时撞 junction 冲突（`[ERR_PNPM_EPERM]`，与 `dsh-harness` 等目录 junction 有关）。这是 pnpm 环境问题，非插件问题；请用 `link:` 方式或注入器方式。
 
 ### 验证清单
 
