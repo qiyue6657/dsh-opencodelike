@@ -48,11 +48,8 @@ DSH_CHECKOUT=<你的 dsh 源码 checkout 目录> bash scripts/build.sh   # 产�
 
 - **页面聚焦时按 Tab 即切换**（OpenCode 行为）：composer 卡片内（含输入框）始终拦截；卡片外任意位置只要不在对话框 `[role="dialog"]`、审批/问答接管面板（`[data-approval-key]` / `[data-question-key]`）或非 composer 文本编辑控件（`input` / `textarea` / `select` / `contenteditable`）内即可切换，这些区域保留 Tab 原生语义；`Shift+Tab`、`Ctrl+Tab`、`Alt+Tab`、`Cmd+Tab` 组合键一律不碰；composer 锁定（`locked`）时不切换。
 - **切换后自动聚焦输入框**（`[data-composer-card] textarea`），可直接开始打字；textarea 处于 disabled/readOnly（agent 运行中）时静默跳过。
-- **输入卡片被模式色光环包裹**（仅颜色、无文字）：Plan = 橙黄（`#d9b45b`），Build = 蓝（`#5b9df0`）。
-- composer 工具行紧挨权限控件处有常驻 **Build / Plan** 文字芯片（`conversation.input.plan` 座位，priority -1 遮蔽官方 ui-plan 旧芯片），颜色同光环，点击切换。
-- **对话栏不再显示 `/plan` 命令行**（`conversation.chat.commandview` keyed 空渲染器隐藏「plan / Plan mode on/off.」行）；`command/run` + `command/done` 日志照常落盘，手输 `/plan 内容` 被 steer 的用户消息正文照常显示。空行容器由插件样式表规则 `[data-chat-flow-kind="command"]:has(div[data-slot="conversation.chat.commandview"]:empty){display:none}` 整行塌缩，不产生占位符、内容不上抬（精确命中空出口，其他命令行不受影响）。
-- 切换走 plan-mode 包的既有命令通道（`/plan` 与 `/plan off`），模式状态由宿主 `plan` 投影驱动，不持有客户端私有状态。
-- 未装配 plan-mode 包时芯片、光环与 Tab 绑定自动消失（`useProjection('plan')` 无值）。
+- **输入卡片被模式色框包裹**（仅颜色、无文字）：Plan = 橙黄（`#d9b45b`），Build = 蓝（`#5b9df0`）。
+- composer 工具行紧挨权限控件处有常驻 **Build / Plan** 文字芯片（`conversation.input.plan` 座位，priority -1 遮蔽官方 ui-plan 旧芯片）
 
 > ⚠️ 注入器安装前需先给 `KNOWN_SLOTS` 白名单补两个槽位（详见下方 [安装](#安装) 方式一第 1 步）。
 
@@ -103,17 +100,6 @@ node test/answerer.test.mjs    # 真实 cordis ctx + 脚本化问答 provider，
 
 覆盖：三选项分支、允许一次不记忆、始终允许按「会话 × 类别」记忆（同类别免询问 / 异类别异会话仍询问）、**工具归类（edit 授权覆盖 write/str_replace_editor）**、拒绝映射、`remember:false` 收敛两选项、问答通道失败回退默认链、中止按 cancelled、`never` 策略不可绕过、授权跨重载持久化、模式规则文本（硬约束 + 五阶段工作流）。
 
-## 与 OpenCode 的对照
-
-| 维度 | OpenCode | 本插件 |
-|---|---|---|
-| 模式切换 | 经典版为 agent 切换（当前 master 已移除 mode，全 agent 化）；Tab 仅做输入框 popover 导航 | 页面级 Tab + 芯片切换（更直接） |
-| plan 约束 | 硬约束（system-reminder 禁止一切非只读操作）+ 计划文件 | 提示词级硬约束措辞（"MUST NOT…This supersedes…"）+ 五阶段工作流（探索子代理→设计→对抗性审查→消息直出）；工具过滤需 dsh 平台支持 |
-| 进出确认 | plan-enter/plan_exit 工具 + 问答确认 | 手动 Tab/芯片切换（按用户要求，无审查面板） |
-| 权限回复 | reject（带纠正反馈）/ once / always；always 会话级 + 批量放行；持久化到项目级 SQLite | 拒绝 / 允许一次 / 始终允许（会话 × 类别 + 工具归类，grants.json 持久化） |
-| 工具归类 | edit/write/apply_patch 归为 edit 权限 | 工具归类授权（edit 族共享 edit 键、bash 族共享 bash 键，其余按工具名） |
-| 右键粘贴 | 桌面版 electron-context-menu 注入粘贴项 | composer 输入区右键直接粘贴剪贴板文本（工具栏保留原生菜单） |
-| 快捷键 | TUI vim 风（ctrl+p 命令列表等）、web mod+k | Enter/Shift+Enter/Esc//`/`/@/↑↓ 与 dsh 原生一致；slash 菜单全局快捷键需平台支持 |
 
 ## 已知限制
 
