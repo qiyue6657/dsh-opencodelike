@@ -4,6 +4,44 @@
 自己拿ai写着玩的，有问题随缘改
 这个插件主要是模仿了opencode的插件工具的使用习惯。主要包括**Tab 切换 Plan / Build** + **审批三分支（允许一次 / 始终允许 / 拒绝）** + **Plan/Build 模式语义引导** + **右键直接粘贴**。
 
+
+## 安装
+
+### 前置条件
+
+- DSH Web 版本（`dsh web`），profile 包含 plan-mode / commands / user-questions / system-prompt 官方服务（默认 `web` profile 即满足）。
+- **方式一**需要已安装 [dsh-super-injector](https://github.com/yjh051108/dsh-super-injector)（社区运行时注入工具）。
+
+### 方式一：super-injector 运行时注入（推荐，热重载，免重启）
+
+1. ⚠️ **先补丁注入器白名单**（一次性）：编辑 `~/.dsh/vendor-injector/lib/index.js`，在 `KNOWN_SLOTS` 数组里加入
+   `"conversation.input.plan"` 与 `"conversation.chat.commandview"` 两个条目（它们是 dsh 官方 UI 声明的合法槽位，
+   但注入器预检白名单未收录——不打补丁会被预检拒绝注入，报「register 缺合法 name」）。
+2. 获取插件包：下载 Release 的 tgz 解压，或 `git clone https://github.com/qiyue6657/dsh-opencodelike.git`（仓库自带预构建 `lib/`，无需编译）。
+3. 在 dsh 会话里注入：`dev_inject_plugin {"dir": "<插件目录绝对路径>"}`。
+4. 浏览器硬刷新（Ctrl+F5），输入框旁出现 **Build/Plan 框**与**黄色/蓝色边框**即成功。
+
+### 方式二：从源码构建（无注入器 / 想改代码时）
+
+需要 Node ≥ 22 与 git bash：
+
+```bash
+git clone https://github.com/qiyue6657/dsh-opencodelike.git
+cd dsh-opencodelike
+DSH_CHECKOUT=<你的 dsh 源码 checkout 目录> bash scripts/build.sh   # 产出 lib/（仓库已带预构建 lib，可跳过此步）
+```
+
+构建完成后按方式一注入；或把整个目录通过 `dev_inject_plugin` 挂上（需注入器环境）。
+
+> **官方 `dsh plugin add github:...` bundle 安装：暂未支持（bundle 形态在 roadmap）**。当前可用的安装通道就是上面两种。
+
+### 验证清单
+
+- 输入框旁有 Build/Plan 芯片、输入卡片有蓝色（Build）/橙黄（Plan）光环；按 Tab 切换并自动聚焦输入框。
+- 让 agent 调用需要审批的工具 → 弹出「允许一次 / 始终允许 / 拒绝」三选面板；点「始终允许」后同类别工具（edit/write/…）不再询问。
+- 输入框内右键 → 直接粘贴剪贴板文本。
+
+
 ## 功能
 
 ### Tab 切换 Plan / Build（client 半身）
@@ -55,41 +93,7 @@
     modeRules: true        # 是否注入 Plan/Build 模式语义引导（默认 true）
 ```
 
-## 安装
 
-### 前置条件
-
-- DSH Web 版本（`dsh web`），profile 包含 plan-mode / commands / user-questions / system-prompt 官方服务（默认 `web` profile 即满足）。
-- **方式一**需要已安装 [dsh-super-injector](https://github.com/yjh051108/dsh-super-injector)（社区运行时注入工具）。
-
-### 方式一：super-injector 运行时注入（推荐，热重载，免重启）
-
-1. ⚠️ **先补丁注入器白名单**（一次性）：编辑 `~/.dsh/vendor-injector/lib/index.js`，在 `KNOWN_SLOTS` 数组里加入
-   `"conversation.input.plan"` 与 `"conversation.chat.commandview"` 两个条目（它们是 dsh 官方 UI 声明的合法槽位，
-   但注入器预检白名单未收录——不打补丁会被预检拒绝注入，报「register 缺合法 name」）。
-2. 获取插件包：下载 Release 的 tgz 解压，或 `git clone https://github.com/qiyue6657/dsh-opencodelike.git`（仓库自带预构建 `lib/`，无需编译）。
-3. 在 dsh 会话里注入：`dev_inject_plugin {"dir": "<插件目录绝对路径>"}`。
-4. 浏览器硬刷新（Ctrl+F5），输入框旁出现 **Build/Plan 芯片**与**彩色光环**即成功。
-
-### 方式二：从源码构建（无注入器 / 想改代码时）
-
-需要 Node ≥ 22 与 git bash：
-
-```bash
-git clone https://github.com/qiyue6657/dsh-opencodelike.git
-cd dsh-opencodelike
-DSH_CHECKOUT=<你的 dsh 源码 checkout 目录> bash scripts/build.sh   # 产出 lib/（仓库已带预构建 lib，可跳过此步）
-```
-
-构建完成后按方式一注入；或把整个目录通过 `dev_inject_plugin` 挂上（需注入器环境）。
-
-> **官方 `dsh plugin add github:...` bundle 安装：暂未支持（bundle 形态在 roadmap）**。当前可用的安装通道就是上面两种。
-
-### 验证清单
-
-- 输入框旁有 Build/Plan 芯片、输入卡片有蓝色（Build）/橙黄（Plan）光环；按 Tab 切换并自动聚焦输入框。
-- 让 agent 调用需要审批的工具 → 弹出「允许一次 / 始终允许 / 拒绝」三选面板；点「始终允许」后同类别工具（edit/write/…）不再询问。
-- 输入框内右键 → 直接粘贴剪贴板文本。
 
 ## 自测
 
